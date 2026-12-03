@@ -27,6 +27,27 @@ export const DEVICE_COLS = [
   'creado_en',
 ].join(', ');
 
+export const LECTURAS_COLS = [
+  'id',
+  'dispositivo_id',
+  'fecha_registro',
+  'lluvia',
+  'luz',
+  'oscuro',
+  'distancia',
+  'lloviendo',
+  'estado',
+  'motivo',
+  'modo',
+  'limite',
+].join(', ');
+
+const TABLE_SELECT_COLS = {
+  lecturas: LECTURAS_COLS,
+  alertas: 'id, dispositivo_id, tipo, severidad, mensaje, leida, creada_en',
+  eventos: 'id, dispositivo_id, estado_anterior, estado_nuevo, motivo, fecha_cambio',
+};
+
 const TABLE_ORDER_COL = {
   lecturas: 'fecha_registro',
   alertas: 'creada_en',
@@ -195,7 +216,7 @@ export function getRainStatus(lectura, dispositivo) {
 
   return {
     code: 'intermedio',
-    label: 'Humedad / Transición',
+    label: 'Transición',
     shortLabel: 'Transición',
     detail: 'Lectura dentro de la banda de histéresis',
     adc: validAdc,
@@ -345,7 +366,7 @@ export function getStateMeta(rawEstado, pctAbierto = null) {
       tone: 'closed',
       shortLabel: 'Cerrado',
       heroTitle: 'Techo cerrado (protegiendo)',
-      heroSubtitle: 'Prendas resguardadas de la lluvia, humedad o noche.',
+      heroSubtitle: 'Prendas resguardadas de la lluvia o la oscuridad.',
     };
   }
 
@@ -437,10 +458,11 @@ export async function fetchDeviceSafe() {
  * usando la columna de fecha exacta de cada tabla (fecha_registro, creada_en, fecha_cambio).
  */
 export async function fetchOrderedByDevice(table, limit) {
+  const selectCols = TABLE_SELECT_COLS[table] ?? '*';
   const orderCol = TABLE_ORDER_COL[table] ?? 'id';
   const { data, error } = await supabase
     .from(table)
-    .select('*')
+    .select(selectCols)
     .eq('dispositivo_id', DISPOSITIVO_ID)
     .order(orderCol, { ascending: false })
     .limit(limit);

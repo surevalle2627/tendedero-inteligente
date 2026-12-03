@@ -325,7 +325,7 @@ export default function PanelView({
         </div>
       </section>
 
-      {/* 3 TARJETAS DE SENSORES REALES (SIN TEMPERATURA NI HUMEDAD) */}
+      {/* 3 TARJETAS DE SENSORES ACTIVOS (HW-028, LDR, HC-SR04) */}
       <section aria-label="Sensores en tiempo real">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
