@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #f6f8f7;
+  --surface-card: #ffffff;
+  --accent-emerald: #059669;
+}
+
+@layer base {
+  html {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: #0f172a;
+    min-block-size: 100svh;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+}
+
+/* =========================================================
+   Native Mobile Navigation Drawer (<dialog> + scroll-snap)
+   ========================================================= */
+.nav-drawer {
+  --drawer-width: min(20rem, 84dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.nav-drawer::backdrop {
+  background: #0f172a;
+  opacity: calc(var(--drawer-backdrop) * 0.55);
+}
+
+.nav-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.nav-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.nav-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.nav-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  block-size: 100svh;
+  background: #ffffff;
+  color: #0f172a;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.nav-drawer-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .nav-drawer {
+    timeline-scope: --nav-drawer-fade;
+    animation: fade-nav-drawer-backdrop linear both;
+    animation-timeline: --nav-drawer-fade;
+  }
+
+  .nav-drawer-scroller {
+    scroll-timeline: --nav-drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-nav-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* =========================================================
+   Responsive Telemetry Table (Container Queries + Sticky)
+   ========================================================= */
+.telemetry-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(540px, 72svh);
+  container-type: inline-size;
+  border-radius: 1rem;
+}
+
+.telemetry-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --col-1: "Hora (Bolivia)";
+  --col-2: "Lluvia (ADC)";
+  --col-3: "Iluminación";
+  --col-4: "Distancia";
+  --col-5: "Estado";
+}
+
+.telemetry-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.telemetry-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #ffffff;
+}
+
+@container (width < 600px) {
+  .telemetry-table-wrapper {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .telemetry-table,
+  .telemetry-table thead,
+  .telemetry-table tbody,
+  .telemetry-table tr,
+  .telemetry-table th,
+  .telemetry-table td {
+    display: block;
+  }
+
+  .telemetry-table thead {
+    display: none;
+  }
+
+  .telemetry-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .telemetry-table tbody tr {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.875rem;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .telemetry-table tbody th {
+    position: static;
+    background: #f1f5f3;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .telemetry-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+  }
+
+  .telemetry-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0.625rem;
+  }
+
+  .telemetry-table tbody td::before {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-align: left;
+  }
+
+  .telemetry-table tbody td:nth-child(2)::before {
+    content: var(--col-2);
+  }
+  .telemetry-table tbody td:nth-child(3)::before {
+    content: var(--col-3);
+  }
+  .telemetry-table tbody td:nth-child(4)::before {
+    content: var(--col-4);
+  }
+  .telemetry-table tbody td:nth-child(5)::before {
+    content: var(--col-5);
+  }
+}
