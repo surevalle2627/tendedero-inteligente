@@ -120,7 +120,7 @@ export default function PanelView({
     dispositivo?.actualizado_en ??
     null;
 
-  const modoRaw = String(dispositivo?.modo ?? 'automatico').toLowerCase();
+  const modoRaw = String(dispositivo?.modo ?? 'auto').toLowerCase();
   const isManual = modoRaw === 'manual';
   const currentAction = dispositivo?.accion ? String(dispositivo.accion).toLowerCase() : null;
 
@@ -208,7 +208,7 @@ export default function PanelView({
             <button
               type="button"
               disabled={busyControl}
-              onClick={() => onSetMode('automatico')}
+              onClick={() => onSetMode('auto')}
               aria-pressed={!isManual}
               className={`flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-all disabled:opacity-60 ${
                 !isManual

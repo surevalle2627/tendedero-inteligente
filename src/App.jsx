@@ -390,10 +390,16 @@ export default function App() {
   }
 
   async function handleSetMode(modo) {
+    const nextMode = modo === 'manual' ? 'manual' : 'auto';
+    const updatePayload =
+      nextMode === 'auto'
+        ? { modo: 'auto', accion: 'detener' }
+        : { modo: 'manual' };
+
     setBusyControl(true);
     const { error } = await supabase
       .from('dispositivos')
-      .update({ modo })
+      .update(updatePayload)
       .eq('id', DISPOSITIVO_ID);
 
     setBusyControl(false);
@@ -403,10 +409,10 @@ export default function App() {
       return;
     }
 
-    setDispositivo((prev) => (prev ? { ...prev, modo } : prev));
+    setDispositivo((prev) => (prev ? { ...prev, ...updatePayload } : prev));
     showControlFeedback(
       'success',
-      `Modo actualizado a ${modo === 'manual' ? 'Manual' : 'Automático'}.`
+      `Modo actualizado a ${nextMode === 'manual' ? 'Manual' : 'Automático'}.`
     );
     refreshDispositivo();
   }
